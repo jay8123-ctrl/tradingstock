@@ -45,7 +45,7 @@ pip install -r requirements.txt
 
 ### 第 5 步：跑通自测、拉数据、启动模拟盘
 ```bash
-# 1. 跑 7 项风控与故障自测（应显示 ALL 7 DAY-5 FAULT TESTS PASSED!）
+# 1. 跑 11 项风控与故障自测（应显示 ALL 11 DAY-5 FAULT TESTS PASSED!）
 python bot/test_day5_faults.py
 
 # 2. 更新最新美股/马股研究数据
@@ -56,6 +56,9 @@ python bot/alpaca_intraday_downloader.py
 
 # 4. 运行 SW-04 模拟盘机器人（MODE: PAPER，自动挂交易所端止损）
 python bot/paper_bot.py
+
+# 5. 巡检：检查止损、持仓、亏损限额，并补记已平仓交易到 trades.csv（只检查，不下单）
+python bot/health_check.py
 ```
 
 ## 安全硬规则
