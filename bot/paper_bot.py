@@ -451,6 +451,7 @@ def record_closed_trades(orders: list[Any], mode: str) -> None:
             row = trade_row(entry, sells, orders, mode)
             append_trade_csv(row)
             logger.info(f"RECORDED TRADE {row['trade_id']} pnl=${row['pnl']} out={row['reason_out']}")
+            send_telegram(f"[平仓] {entry.symbol} | 原因: {row['reason_out']} | 盈亏: ${row['pnl']} ({row['r_multiple']}R)")
 
 
 def try_record_closed_trades(client: TradingClient, mode: str) -> None:

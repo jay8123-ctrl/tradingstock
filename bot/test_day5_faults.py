@@ -34,6 +34,7 @@ class FakeBroker:
         self.hide_open_orders = False   # a second run lists orders before the first run's order shows up
         self.fill_after_listing = False  # queued orders fill between the bot's two listing calls
         self.reject_market_sells = False
+        self.messages: list[str] = []   # Telegram messages the bot sent
         self.cancel_result = "canceled"  # status a cancelled order ends up in
         # Two sessions in New York time: one closed 30 hours ago, the next opened 10 hours ago
         now = pd.Timestamp.now(tz="America/New_York").tz_localize(None)
@@ -172,7 +173,7 @@ def run_cycle(broker: FakeBroker, tmp: Path, program=paper_bot.run_alpaca_paper_
     }), mock.patch.object(paper_bot, "TradingClient", lambda *a, **k: broker), \
             mock.patch.object(paper_bot, "ROOT", tmp), \
             mock.patch.object(paper_bot, "load_dotenv", lambda *a: None), \
-            mock.patch.object(paper_bot, "send_telegram", lambda msg: False), \
+            mock.patch.object(paper_bot, "send_telegram", broker.messages.append), \
             mock.patch.object(health_check, "send_telegram", lambda msg: False), \
             mock.patch.object(health_check, "logger", mock.Mock()), \
             mock.patch.object(paper_bot, "logger", mock.Mock()), \
@@ -543,6 +544,7 @@ def test_trade_log(tmp: Path) -> None:
     write_bars(tmp, 50)
     run_cycle(broker, tmp)
     assert len(rows()) == 1, f"Expected one trade: {rows()}"
+    assert len([m for m in broker.messages if m.startswith("[平仓] SPY")]) == 1, broker.messages
     row = rows()[0]
     expected = {
         "trade_id": "sw04-SPY-2026-07-29", "strategy": "SW-04", "mode": "PAPER", "side": "LONG",
